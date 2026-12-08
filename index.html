@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة المذاكرة | حوّل ملفاتك الدراسية إلى ألعاب ذكية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0B0F19',
+                            card: '#131A2B',
+                            border: '#1E293B',
+                            primary: '#6366F1',
+                            secondary: '#EC4899',
+                            accent: '#10B981',
+                            warning: '#F59E0B',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'pop': 'pop 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(99, 102, 241, 0.4)' },
+                            '50%': { boxShadow: '0 0 30px rgba(236, 72, 153, 0.7)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #0B0F19;
+            color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.14) 0%, transparent 35%),
+                radial-gradient(circle at 85% 75%, rgba(236, 72, 153, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(19, 26, 43, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .game-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .game-card-hover:hover {
+            transform: translateY(-6px) scale(1.01);
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 15px 35px -10px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-arcade {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+        }
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366F1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+
+    <!-- Top Navigation & Player Stats HUD -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white text-xl">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-lg sm:text-xl tracking-tight bg-gradient-to-l from-indigo-300 via-white to-pink-300 bg-clip-text text-transparent">
+                        مغامرة المذاكرة AI
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">حوّل ملفاتك إلى ألعاب تفاعلية</p>
+                </div>
+            </div>
+
+            <!-- Player Gamification Stats -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Level & XP Pill -->
+                <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700/70 rounded-2xl px-3 py-1.5">
+                    <div class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-xs border border-amber-500/30" id="hud-level">
+                        1
+                    </div>
+                    <div class="hidden sm:block">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-300 mb-0.5 gap-3">
+                            <span>المستوى <span id="hud-level-text">1</span></span>
+                            <span class="text-amber-400"><span id="hud-xp">0</span> XP</span>
+                        </div>
+                        <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="hud-xp-bar" class="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all duration-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+                    <span class="sm:hidden text-xs font-bold text-amber-400"><span id="hud-xp-mobile">0</span> XP</span>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/70 rounded-2xl px-3 py-1.5 text-orange-400" title="سلسلة الإجابات الصحيحة">
+                    <i class="fa-solid fa-fire animate-pulse"></i>
+                    <span class="font-extrabold text-sm" id="hud-streak">0</span>
+                </div>
+
+                <!-- Sound Effects Toggle -->
+                <button id="sound-toggle-btn" onclick="soundFX.toggle()" class="w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/70 hover:border-indigo-500 text-slate-300 hover:text-white flex items-center justify-center transition" title="تشغيل/كتم المؤثرات الصوتية">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Toast / Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =========================================================
+             STEP 1: UPLOAD FILE & CONTENT INPUT VIEW
+             ========================================================= -->
+        <section id="view-upload" class="animate-pop">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold mb-3">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> مدعوم بالذكاء الاصطناعي التوليدي
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-3">
+                    ارفع ملفك الدراسي، ودع الذكاء الاصطناعي يصنع لك <span class="text-transparent bg-clip-text bg-gradient-to-l from-pink-400 to-indigo-400">لعبتك الخاصة!</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base">
+                    ضع ملخصاتك، محاضراتك، أو ملفك النصي هنا، وسيقوم الذكاء الاصطناعي بفهم المحتوى وتجهيز 4 ألعاب تفاعلية ممتعة تختار منها ما يناسبك.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left/Main: File Dropzone & Text Editor -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-2xl">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-arrow-up text-indigo-400"></i>
+                                <span>1. أدخل محتوى المذاكرة</span>
+                            </h3>
+                            <button onclick="app.loadSampleContent()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-flask"></i> جرّب بمحتوى جاهز (الفضاء والذكاء الاصطناعي)
+                            </button>
+                        </div>
+
+                        <!-- Drag & Drop File Zone -->
+                        <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-900/50 rounded-2xl p-6 text-center cursor-pointer transition-all mb-4 group">
+                            <input type="file" id="file-input" class="hidden" accept=".txt,.md,.csv,.json,.text">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/15 text-indigo-400 group-hover:scale-110 transition-transform flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="font-bold text-slate-200 text-sm sm:text-base mb-1">
+                                اسحب ملفك وأفلته هنا، أو <span class="text-indigo-400 underline">تصفح جهازك</span>
+                            </p>
+                            <p class="text-xs text-slate-400">
+                                يدعم ملفات <span class="font-mono text-slate-300">.TXT, .MD, .CSV, .JSON</span> — أو يمكنك نسخ النص من PDF/Word ولصقه بالأسفل مباشرة
+                            </p>
+                        </div>
+
+                        <!-- Uploaded File Badge -->
+                        <div id="file-badge" class="hidden items-center justify-between bg-indigo-950/60 border border-indigo-500/40 rounded-xl px-4 py-2.5 mb-3">
+                            <div class="flex items-center gap-2.5 overflow-hidden">
+                                <i class="fa-solid fa-file-lines text-indigo-400 text-lg"></i>
+                                <span id="file-name-display" class="text-sm font-bold text-indigo-200 truncate">ملف_المذاكرة.txt</span>
+                            </div>
+                            <button onclick="app.clearContent()" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1">
+                                <i class="fa-solid fa-trash-can"></i> مسح
+                            </button>
+                        </div>
+
+                        <!-- Textarea for Direct Paste / Editing -->
+                        <div class="relative">
+                            <textarea id="study-text-input" rows="7" placeholder="أو الصق هنا نص المحاضرة، التلخيص، التعريفات، أو أي معلومات تريد حفظها وفهمها..." class="w-full bg-slate-950/80 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl p-4 text-sm text-slate-200 placeholder-slate-500 leading-relaxed resize-none outline-none transition"></textarea>
+                            <div class="flex items-center justify-between text-xs text-slate-400 mt-2 px-1">
+                                <span>عدد الكلمات: <strong id="word-count" class="text-slate-200">0</strong> كلمة</span>
+                                <span>كلما زادت التفاصيل، أصبحت الألعاب أذكى وأمتع!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="generate-games-btn" onclick="app.processStudyMaterial()" class="mt-5 w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-black text-base sm:text-lg btn-arcade flex items-center justify-center gap-3 shadow-xl shadow-indigo-600/25">
+                        <i class="fa-solid fa-wand-sparkles text-xl"></i>
+                        <span>حلّل الملف واصنع الألعاب الآن!</span>
+                    </button>
+                </div>
+
+                <!-- Right: How it Works & Game Modes Preview -->
+                <div class="lg:col-span-4 flex flex-col gap-4">
+                    <div class="glass-panel rounded-3xl p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-extrabold text-base text-amber-400 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-trophy"></i> كيف تعمل المنصة؟
+                            </h4>
+                            <ul class="space-y-4 text-sm">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-300 font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <div>
+                                        <p class="font-bold text-slate-200">ارفع ملفك أو الصق ملاحظاتك</p>
+                                        <p class="text-xs text-slate-400">أي مادة دراسية: علوم، تاريخ، برمجة، طب، أو لغات.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-purple-500/20 text-purple-300 font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <div>
+                                        <p class="font-bold text-slate-200">تحليل ذكي فوري</p>
+                                        <p class="text-xs text-slate-400">يستخرج الذكاء الاصطناعي أهم المفاهيم والأسئلة من ملفك.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-pink-500/20 text-pink-300 font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <div>
+                                        <p class="font-bold text-slate-200">أنت تختار اللعبة!</p>
+                                        <p class="text-xs text-slate-400">اختر بين التحدي السريع، توصيل البطاقات، صح أم خطأ، أو مواجهة الزعيم الذكي.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-800">
+                            <p class="text-xs font-bold text-slate-400 mb-2.5">الألعاب المتوفرة داخل المنصة:</p>
+                            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-indigo-300">
+                                    <i class="fa-solid fa-crown"></i> تحدي المليون
+                                </div>
+                                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-emerald-300">
+                                    <i class="fa-solid fa-puzzle-piece"></i> توصيل المفاهيم
+                                </div>
+                                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-amber-300">
+                                    <i class="fa-solid fa-bolt"></i> صح/خطأ الصاروخي
+                                </div>
+                                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-pink-300">
+                                    <i class="fa-solid fa-dragon"></i> مواجهة الزعيم AI
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LOADING OVERLAY VIEW (AI ANALYZING FILE)
+             ========================================================= -->
+        <section id="view-loading" class="hidden py-16 text-center max-w-lg mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-8 sm:p-10 shadow-2xl border border-indigo-500/30">
+                <div class="relative w-24 h-24 mx-auto mb-6">
+                    <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-t-indigo-500 border-r-pink-500 animate-spin"></div>
+                    <div class="absolute inset-3 rounded-full bg-slate-900 flex items-center justify-center text-3xl text-indigo-400 animate-pulse">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-black text-white mb-2">الذكاء الاصطناعي يقرأ ملفك...</h3>
+                <p id="loading-status-text" class="text-sm text-indigo-300 font-medium mb-6">
+                    جاري استخراج المفاهيم الأساسية وبناء مراحل اللعب...
+                </p>
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                    <div id="loading-progress-bar" class="h-full bg-gradient-to-l from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             STEP 2: GAME HUB / SELECTOR VIEW (أنا أختار اللعبة)
+             ========================================================= -->
+        <section id="view-hub" class="hidden animate-pop">
+            <!-- Top Summary Banner of Extracted Material -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-7 border border-indigo-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold border border-emerald-500/30">
+                            <i class="fa-solid fa-circle-check ml-1"></i> تم تجهيز الألعاب بنجاح!
+                        </span>
+                        <span id="hub-topic-title" class="text-xs font-bold text-slate-400">موضوع الدراسة</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mb-2" id="hub-summary-headline">
+                        اختر اللعبة التي تريد بدء التحدي بها!
+                    </h2>
+                    <!-- Extracted Key Concepts Pills -->
+                    <div id="hub-concepts-list" class="flex flex-wrap gap-1.5 mt-2">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+
+                <button onclick="app.showView('view-upload')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-pen"></i> تغيير الملف / النص
+                </button>
+            </div>
+
+            <!-- 4 Game Mode Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Game 1: Quiz Arena -->
+                <div onclick="gameManager.start('quiz')" class="glass-panel rounded-3xl p-6 cursor-pointer game-card-hover border border-slate-800 relative overflow-hidden group">
+                    <div class="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-indigo-500/10 group-hover:bg-indigo-500/20 transition"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-indigo-500/30">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-indigo-500/15 text-indigo-300 text-xs font-extrabold">
+                            +150 XP
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-1.5 group-hover:text-indigo-300 transition">1. تحدي المعرفة (من سيربح النقاط)</h3>
+                    <p class="text-sm text-slate-400 mb-4 leading-relaxed">
+                        اختبار تفاعلي سريع مع وسائل مساعدة ذكية (حذف إجابتين 50:50، وتلميح الذكاء الاصطناعي) ومضاعف نقاط الكومبو.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-indigo-400">
+                        <span><i class="fa-solid fa-layer-group ml-1"></i> <span id="count-quiz">0</span> أسئلة</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-[-4px] transition-transform">العب الآن <i class="fa-solid fa-arrow-left"></i></span>
+                    </div>
+                </div>
+
+                <!-- Game 2: Memory & Concept Match -->
+                <div onclick="gameManager.start('match')" class="glass-panel rounded-3xl p-6 cursor-pointer game-card-hover border border-slate-800 relative overflow-hidden group">
+                    <div class="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-emerald-500/10 group-hover:bg-emerald-500/20 transition"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-emerald-500/30">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">
+                            +180 XP
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-1.5 group-hover:text-emerald-300 transition">2. توصيل المفاهيم الخاطف</h3>
+                    <p class="text-sm text-slate-400 mb-4 leading-relaxed">
+                        اربط كل مصطلح أو مفهوم من ملفك بتعريفه الصحيح قبل انتهاء الوقت! لعبة مثالية لترسيخ التعريفات والمصطلحات.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-emerald-400">
+                        <span><i class="fa-solid fa-link ml-1"></i> <span id="count-match">0</span> أزواج</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-[-4px] transition-transform">العب الآن <i class="fa-solid fa-arrow-left"></i></span>
+                    </div>
+                </div>
+
+                <!-- Game 3: Rapid True / False Rush -->
+                <div onclick="gameManager.start('tf')" class="glass-panel rounded-3xl p-6 cursor-pointer game-card-hover border border-slate-800 relative overflow-hidden group">
+                    <div class="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-amber-500/10 group-hover:bg-amber-500/20 transition"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-amber-500/30">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-extrabold">
+                            +120 XP
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-1.5 group-hover:text-amber-300 transition">3. صح أم خطأ الصاروخي</h3>
+                    <p class="text-sm text-slate-400 mb-4 leading-relaxed">
+                        جولة سرعة وتركيز! ستظهر لك عبارات مستخرجة من ملفك وعليك كشف الصحيح من الخاطئ خلال ثوانٍ معدودة.
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-amber-400">
+                        <span><i class="fa-solid fa-stopwatch ml-1"></i> <span id="count-tf">0</span> جولات</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-[-4px] transition-transform">العب الآن <i class="fa-solid fa-arrow-left"></i></span>
+                    </div>
+                </div>
+
+                <!-- Game 4: AI Game Master Boss Battle -->
+                <div onclick="gameManager.start('boss')" class="glass-panel rounded-3xl p-6 cursor-pointer game-card-hover border border-pink-500/30 relative overflow-hidden group animate-pulse-glow">
+                    <div class="absolute -left-6 -top-6 w-28 h-28 rounded-full bg-pink-500/15 group-hover:bg-pink-500/25 transition"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-pink-500/30">
+                            <i class="fa-solid fa-dragon"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-pink-500/20 text-pink-300 text-xs font-extrabold border border-pink-500/30">
+                            مواجهة ذكية 🔥 +250 XP
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-1.5 group-hover:text-pink-300 transition">4. معركة حارس المعرفة (تحدي AI)</h3>
+                    <p class="text-sm text-slate-400 mb-4 leading-relaxed">
+                        ادخل في حوار ومبارزة مباشرة مع الذكاء الاصطناعي! سيتقمص شخصية "حارس المعرفة"، يسألك من ملفك، ويناقش إجاباتك بمرح!
+                    </p>
+                    <div class="flex items-center justify-between text-xs font-bold text-pink-400">
+                        <span><i class="fa-solid fa-robot ml-1"></i> تفاعل ذكي حي</span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-[-4px] transition-transform">ابدأ المبارزة <i class="fa-solid fa-arrow-left"></i></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             GAME 1: QUIZ ARENA VIEW
+             ========================================================= -->
+        <section id="game-quiz" class="hidden max-w-3xl mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-indigo-500/30">
+                <!-- Game Header -->
+                <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+                    <button onclick="gameManager.exitToHub()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right"></i> الألعاب
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 text-xs font-extrabold">
+                            سؤال <span id="quiz-q-num">1</span> / <span id="quiz-q-total">5</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+                            النقاط: <span id="quiz-score">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Lifelines -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <span class="text-xs font-bold text-slate-400">وسائل المساعدة:</span>
+                    <div class="flex items-center gap-2">
+                        <button id="lifeline-5050" onclick="quizGame.use5050()" class="px-3.5 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-extrabold transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-scissors"></i> حذف إجابتين (50:50)
+                        </button>
+                        <button id="lifeline-hint" onclick="quizGame.useHint()" class="px-3.5 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 text-xs font-extrabold transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-lightbulb"></i> تلميح ذكي
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Hint Box -->
+                <div id="quiz-hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
+                    <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5"></i>
+                    <p id="quiz-hint-text"></p>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 mb-5">
+                    <h3 id="quiz-question-text" class="text-lg sm:text-xl font-extrabold text-white leading-relaxed">
+                        جاري تحميل السؤال...
+                    </h3>
+                </div>
+
+                <!-- Options Grid -->
+                <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <!-- Buttons injected by JS -->
+                </div>
+
+                <!-- Explanation & Next Button -->
+                <div id="quiz-feedback-area" class="hidden rounded-2xl p-4 bg-slate-900 border border-slate-700 animate-pop">
+                    <div class="flex items-start gap-3 mb-3">
+                        <div id="quiz-feedback-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white font-bold"></div>
+                        <div>
+                            <h4 id="quiz-feedback-title" class="font-extrabold text-sm"></h4>
+                            <p id="quiz-feedback-exp" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button onclick="quizGame.nextQuestion()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm btn-arcade">
+                        السؤال التالي <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             GAME 2: CONCEPT MATCH VIEW
+             ========================================================= -->
+        <section id="game-match" class="hidden max-w-4xl mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-emerald-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+                    <button onclick="gameManager.exitToHub()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right"></i> الألعاب
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
+                            المتطابقات: <span id="match-progress">0</span> / <span id="match-total">5</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-xl bg-slate-800 text-amber-300 text-xs font-extrabold font-mono">
+                            <i class="fa-solid fa-clock ml-1"></i> <span id="match-timer">00:00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <p class="text-center text-xs sm:text-sm text-slate-300 font-bold mb-5">
+                    اختر <span class="text-emerald-400">المصطلح</span> من العمود الأيمن ثم اختر <span class="text-indigo-400">التعريف المناسب له</span> من العمود الأيسر!
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Terms Column -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider mb-2 text-center">المفاهيم والمصطلحات</h4>
+                        <div id="match-terms-col" class="space-y-2.5"></div>
+                    </div>
+                    <!-- Definitions Column -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-extrabold text-indigo-400 uppercase tracking-wider mb-2 text-center">الشرح والتعريفات</h4>
+                        <div id="match-defs-col" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             GAME 3: RAPID TRUE / FALSE RUSH VIEW
+             ========================================================= -->
+        <section id="game-tf" class="hidden max-w-2xl mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-amber-500/30 text-center">
+                <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+                    <button onclick="gameManager.exitToHub()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right"></i> الألعاب
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+                            العبارة <span id="tf-num">1</span> / <span id="tf-total">6</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 text-xs font-extrabold">
+                            النقاط: <span id="tf-score">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-6 border border-slate-800">
+                    <div id="tf-timer-bar" class="h-full bg-gradient-to-l from-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+                </div>
+
+                <!-- Statement Card -->
+                <div id="tf-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 min-h-[170px] flex flex-col items-center justify-center mb-6 shadow-inner">
+                    <span class="text-xs font-bold text-amber-400 mb-2">هل هذه العبارة صحيحة حسب ملفك؟</span>
+                    <p id="tf-statement-text" class="text-lg sm:text-2xl font-black text-white leading-relaxed">
+                        جاري تحميل العبارة...
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="tf-btn-true" onclick="tfGame.answer(true)" class="py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg btn-arcade flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25">
+                        <i class="fa-solid fa-check-circle text-2xl"></i>
+                        <span>صح</span>
+                    </button>
+                    <button id="tf-btn-false" onclick="tfGame.answer(false)" class="py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-lg btn-arcade flex items-center justify-center gap-2 shadow-lg shadow-rose-600/25">
+                        <i class="fa-solid fa-times-circle text-2xl"></i>
+                        <span>خطأ</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             GAME 4: AI GAME MASTER BOSS BATTLE VIEW
+             ========================================================= -->
+        <section id="game-boss" class="hidden max-w-3xl mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl border border-pink-500/40">
+                <!-- Boss Battle Top HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-800">
+                    <button onclick="gameManager.exitToHub()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right"></i> انسحاب
+                    </button>
+
+                    <!-- Health Bars -->
+                    <div class="flex-1 grid grid-cols-2 gap-3 max-w-md mx-auto">
+                        <!-- Player HP -->
+                        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-emerald-500/30">
+                            <div class="flex justify-between text-[11px] font-extrabold text-emerald-300 mb-1">
+                                <span><i class="fa-solid fa-user-shield"></i> طاقتك</span>
+                                <span id="player-hp-text">100%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="player-hp-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Boss HP -->
+                        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-pink-500/30">
+                            <div class="flex justify-between text-[11px] font-extrabold text-pink-300 mb-1">
+                                <span><i class="fa-solid fa-dragon"></i> حارس المعرفة</span>
+                                <span id="boss-hp-text">100%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="boss-hp-bar" class="h-full bg-pink-500 transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boss Character Avatar & Arena Chat -->
+                <div class="flex items-center gap-3.5 bg-gradient-to-l from-pink-950/50 to-indigo-950/50 border border-pink-500/20 rounded-2xl p-3.5 mb-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 flex items-center justify-center text-3xl text-white shadow-lg shrink-0 animate-float">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-white text-sm sm:text-base flex items-center gap-2">
+                            حارس المعرفة الذكي
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">متصل بملفك</span>
+                        </h4>
+                        <p class="text-xs text-slate-300">أجب على أسئلتي بدقة لتُضعف درعي وتنتصر في المعركة!</p>
+                    </div>
+                </div>
+
+                <!-- Chat / Battle Log -->
+                <div id="boss-chat-log" class="h-72 sm:h-80 overflow-y-auto space-y-3 p-3 bg-slate-950/70 rounded-2xl border border-slate-800/80 mb-4">
+                    <!-- Messages injected dynamically -->
+                </div>
+
+                <!-- Answer Input Form -->
+                <form id="boss-answer-form" onsubmit="bossGame.submitAnswer(event)" class="flex gap-2">
+                    <input type="text" id="boss-user-input" autocomplete="off" placeholder="اكتب إجابتك هنا لتهاجم حارس المعرفة..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-pink-500 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-slate-500 outline-none">
+                    <button type="submit" id="boss-send-btn" class="px-5 py-3.5 rounded-2xl bg-gradient-to-l from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black text-sm btn-arcade flex items-center gap-2 shrink-0">
+                        <span>هجوم!</span>
+                        <i class="fa-solid fa-bolt"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             STEP 3: RESULTS & REVIEW DASHBOARD VIEW
+             ========================================================= -->
+        <section id="view-results" class="hidden max-w-2xl mx-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-6 sm:p-9 text-center shadow-2xl border border-indigo-500/30">
+                <div id="result-trophy-icon" class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl text-white shadow-xl shadow-amber-500/30 mb-4 animate-float">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white mb-2">أداء أسطوري!</h2>
+                <p id="result-subtitle" class="text-sm text-slate-400 mb-6">لقد أتممت التحدي بنجاح وحصلت على نقاط خبرة جديدة.</p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                        <p class="text-xs text-slate-400 mb-1">النقاط</p>
+                        <p id="res-score" class="text-xl sm:text-2xl font-black text-indigo-400">0</p>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                        <p class="text-xs text-slate-400 mb-1">الخبرة المكتسبة</p>
+                        <p id="res-xp" class="text-xl sm:text-2xl font-black text-amber-400">+0 XP</p>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                        <p class="text-xs text-slate-400 mb-1">دقة الإجابات</p>
+                        <p id="res-accuracy" class="text-xl sm:text-2xl font-black text-emerald-400">100%</p>
+                    </div>
+                </div>
+
+                <!-- Weak Concepts / Review Box -->
+                <div id="res-review-box" class="hidden text-right bg-rose-950/30 border border-rose-500/30 rounded-2xl p-4 mb-6">
+                    <h4 class="text-xs font-extrabold text-rose-300 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open-reader"></i> نقاط يُنصح بمراجعتها من ملفك:
+                    </h4>
+                    <ul id="res-weak-list" class="text-xs text-slate-300 space-y-1.5 list-disc list-inside"></ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="gameManager.replayCurrent()" class="py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-sm btn-arcade flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> أعد نفس اللعبة
+                    </button>
+                    <button onclick="gameManager.exitToHub()" class="py-3.5 px-5 rounded-2xl bg-gradient-to-l from-indigo-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-extrabold text-sm btn-arcade flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-gamepad"></i> اختر لعبة أخرى لنفس الملف
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-auto">
+        صُمم بشغف لجعل المذاكرة ممتعة وتفاعلية بالذكاء الاصطناعي ✨
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT LOGIC (AI ENGINE, SOUND FX, & 4 INTERACTIVE GAMES)
+         ========================================================= -->
+    <script>
+        /**
+         * 1. Web Audio API Sound Synthesizer (No external MP3 files needed)
+         */
+        const soundFX = {
+            enabled: true,
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+            },
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('sound-icon');
+                icon.className = this.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+                app.showToast(this.enabled ? 'تم تفعيل المؤثرات الصوتية 🔊' : 'تم كتم الصوت 🔇', 'info');
+            },
+            playTone(freq, type, duration, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {}
+            },
+            correct() {
+                this.playTone(523.25, 'sine', 0.15, 0);     // C5
+                this.playTone(659.25, 'sine', 0.15, 0.08);  // E5
+                this.playTone(783.99, 'sine', 0.25, 0.16);  // G5
+            },
+            wrong() {
+                this.playTone(220, 'sawtooth', 0.2, 0);
+                this.playTone(175, 'sawtooth', 0.3, 0.12);
+            },
+            click() {
+                this.playTone(440, 'triangle', 0.07, 0);
+            },
+            win() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    this.playTone(f, 'triangle', 0.25, i * 0.1);
+                });
+            }
+        };
+
+        /**
+         * 2. Gemini API Integration with Exponential Backoff & Smart Fallback
+         */
+        const aiEngine = {
+            apiKey: "", // Runtime environment provides key automatically
+            model: "gemini-3-flash-preview",
+
+            async callGemini(payload, retries = 3) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+                for (let attempt = 0; attempt < retries; attempt++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        return await response.json();
+                    } catch (err) {
+                        if (attempt === retries - 1) throw err;
+                        await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+                    }
+                }
+            },
+
+            async generateGameBundle(studyText) {
+                const trimmedText = studyText.slice(0, 14000); // Safe token boundary
+
+                const prompt = `
+أنت مصمم ألعاب تعليمية ذكي باللغة العربية. قم بتحليل النص الدراسي التالي بدقة واستخراج أهم المعلومات، المفاهيم، والحقائق منه فقط، ثم أنشئ حزمة ألعاب تعليمية ممتعة بصيغة JSON حصراً.
+
+النص الدراسي:
+"""
+${trimmedText}
+"""
+
+المطلوب توليد JSON يحتوي على:
+1. topicTitle: عنوان جذاب ومختصر لموضوع الملف الدراسي.
+2. keyConcepts: مصفوفة من 4 إلى 6 مفاهيم أو كلمات مفتاحية قصيرة من النص.
+3. quizQuestions: 5 أسئلة اختيار من متعدد (MCQ) متدرجة الصعوبة، لكل سؤال:
+   - question: نص السؤال بوضوح.
+   - options: 4 خيارات بالضبط.
+   - correctIndex: رقم الإجابة الصحيحة (0 إلى 3).
+   - hint: تلميح ذكي يقرب الطالب للإجابة دون كشفها مباشرة.
+   - explanation: شرح مختصر ومفيد لسبب صحة الإجابة من النص.
+4. matchPairs: 5 أزواج للتوصيل (مصطلح وتفسيره القصير)، لكل زوج:
+   - term: المصطلح أو المفهوم (قصير وواضح).
+   - definition: تعريفه أو وظيفته باختصار (أقل من 12 كلمة).
+5. trueFalseStatements: 6 عبارات (صح أو خطأ) مستندة للنص (نوّع بين الصحيح والخاطئ بذكاء)، لكل عبارة:
+   - statement: العبارة.
+   - isTrue: true أو false.
+   - correction: تصحيح أو تأكيد مختصر للمعلومة.
+6. bossQuestions: 4 أسئلة حوارية مفتوحة/قصيرة يسألها "حارس المعرفة" في معركة الزعيم، لكل سؤال:
+   - question: سؤال بأسلوب تحدي ممتع.
+   - expectedAnswer: الإجابة النموذجية المختصرة من النص.
+   - keywords: مصفوفة كلمات مفتاحية يجب أن يتضمنها جواب الطالب.
+`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                topicTitle: { type: "STRING" },
+                                keyConcepts: { type: "ARRAY", items: { type: "STRING" } },
+                                quizQuestions: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            question: { type: "STRING" },
+                                            options: { type: "ARRAY", items: { type: "STRING" } },
+                                            correctIndex: { type: "INTEGER" },
+                                            hint: { type: "STRING" },
+                                            explanation: { type: "STRING" }
+                                        },
+                                        required: ["question", "options", "correctIndex", "hint", "explanation"]
+                                    }
+                                },
+                                matchPairs: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            term: { type: "STRING" },
+                                            definition: { type: "STRING" }
+                                        },
+                                        required: ["term", "definition"]
+                                    }
+                                },
+                                trueFalseStatements: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            statement: { type: "STRING" },
+                                            isTrue: { type: "BOOLEAN" },
+                                            correction: { type: "STRING" }
+                                        },
+                                        required: ["statement", "isTrue", "correction"]
+                                    }
+                                },
+                                bossQuestions: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            question: { type: "STRING" },
+                                            expectedAnswer: { type: "STRING" },
+                                            keywords: { type: "ARRAY", items: { type: "STRING" } }
+                                        },
+                                        required: ["question", "expectedAnswer", "keywords"]
+                                    }
+                                }
+                            },
+                            required: ["topicTitle", "keyConcepts", "quizQuestions", "matchPairs", "trueFalseStatements", "bossQuestions"]
+                        }
+                    }
+                };
+
+                try {
+                    const result = await this.callGemini(payload);
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error("Empty AI response");
+                    return JSON.parse(rawText);
+                } catch (error) {
+                    // Smart offline/fallback generator if network or API is unavailable
+                    return this.fallbackGenerator(studyText);
+                }
+            },
+
+            async evaluateBossAnswer(question, expectedAnswer, userAnswer, studyContext) {
+                const prompt = `
+أنت "حارس المعرفة" في لعبة تعليمية حماسية باللغة العربية.
+السؤال الذي طرحته على الطالب: "${question}"
+الإجابة النموذجية من الملف: "${expectedAnswer}"
+إجابة الطالب: "${userAnswer}"
+
+قيّم إجابة الطالب بمرح وعدل (تقبّل الإجابات الصحيحة بالمعنى حتى لو اختلفت الصياغة).
+أرجع JSON فقط:
+- isCorrect: true إذا كانت إجابته صحيحة أو قريبة جداً من الصواب، و false إذا كانت خاطئة أو غير مكتملة.
+- reply: ردك كشخصية "حارس المعرفة" (جملتان كحد أقصى بأسلوب مشوق ومرح يوضح الصواب).
+`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                isCorrect: { type: "BOOLEAN" },
+                                reply: { type: "STRING" }
+                            },
+                            required: ["isCorrect", "reply"]
+                        }
+                    }
+                };
+
+                try {
+                    const res = await this.callGemini(payload, 2);
+                    const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    return JSON.parse(raw);
+                } catch (e) {
+                    // Local keyword similarity fallback
+                    const cleanUser = userAnswer.trim().toLowerCase();
+                    const cleanExp = expectedAnswer.trim().toLowerCase();
+                    const words = cleanExp.split(/\s+/).filter(w => w.length > 2);
+                    const matches = words.filter(w => cleanUser.includes(w));
+                    const isCorrect = cleanUser.length >= 2 && (matches.length >= 1 || cleanExp.includes(cleanUser));
+                    return {
+                        isCorrect,
+                        reply: isCorrect
+                            ? `ضربة موفقة أيها البطل! إجابتك صحيحة: ${expectedAnswer}`
+                            : `همم، درعي ما زال صامداً! الإجابة الأدق هي: ${expectedAnswer}`
+                    };
+                }
+            },
+
+            fallbackGenerator(text) {
+                const sentences = text.split(/[.!\n؟]+/).map(s => s.trim()).filter(s => s.length > 15);
+                const s0 = sentences[0] || "المعرفة أساس التقدم والابتكار العلمي";
+                const s1 = sentences[1] || "التعلم النشط يساعد على تثبيت المعلومات في الذاكرة طويلة المدى";
+                const s2 = sentences[2] || "تنظيم الوقت والمراجعة المستمرة يرفعان التحصيل الدراسي";
+
+                return {
+                    topicTitle: "ملخص المحتوى الدراسي",
+                    keyConcepts: ["المفاهيم الأساسية", "الفهم العميق", "الاستنتاج", "التطبيق العملي"],
+                    quizQuestions: [
+                        {
+                            question: "أي من العبارات التالية وردت كفكرة رئيسية في النص؟",
+                            options: [s0, "لا توجد علاقة بين المعلومات", "المحتوى يتحدث عن الطبخ فقط", "جميع ما سبق غير صحيح"],
+                            correctIndex: 0,
+                            hint: "راجع الجملة الافتتاحية في ملفك.",
+                            explanation: `ورد في النص: "${s0}"`
+                        },
+                        {
+                            question: "ما الذي يؤكد عليه الجزء الثاني من المحتوى المرفق؟",
+                            options: ["تجاهل التفاصيل", s1, "الاعتماد على الحظ", "إيقاف المذاكرة"],
+                            correctIndex: 1,
+                            hint: "فكر في الفكرة الثانية التي طرحها النص.",
+                            explanation: `ذكر الملف بوضوح: "${s1}"`
+                        },
+                        {
+                            question: "وفقاً للنص، ما هي النتيجة المترتبة على تطبيق هذه المفاهيم؟",
+                            options: ["صعوبة الفهم", "ضياع الوقت", s2, "عدم الاستفادة"],
+                            correctIndex: 2,
+                            hint: "ابحث عن الفائدة المذكورة في النص.",
+                            explanation: `يشير النص إلى أن: "${s2}"`
+                        }
+                    ],
+                    matchPairs: [
+                        { term: "الفكرة الأولى", definition: s0.slice(0, 55) + "..." },
+                        { term: "الفكرة الثانية", definition: s1.slice(0, 55) + "..." },
+                        { term: "الخلاصة", definition: s2.slice(0, 55) + "..." }
+                    ],
+                    trueFalseStatements: [
+                        { statement: s0, isTrue: true, correction: "صحيح، هذه معلومة وردت مباشرة في ملفك." },
+                        { statement: "ينص الملف على أن المراجعة لا فائدة منها إطلاقاً.", isTrue: false, correction: "خطأ، الملف يؤكد على أهمية استيعاب المعلومات." },
+                        { statement: s1, isTrue: true, correction: "صحيح تماماً حسب النص." }
+                    ],
+                    bossQuestions: [
+                        {
+                            question: "أخبرني باختصار: ما هي أهم فكرة تعلمتها من بداية هذا الملف؟",
+                            expectedAnswer: s0,
+                            keywords: s0.split(" ").slice(0, 4)
+                        },
+                        {
+                            question: "سؤال التحدي الثاني: اشرح لي معلومة أخرى مهمة وردت في النص!",
+                            expectedAnswer: s1,
+                            keywords: s1.split(" ").slice(0, 4)
+                        }
+                    ]
+                };
+            }
+        };
+
+        /**
+         * 3. Main Application State & UI Controller
+         */
+        const app = {
+            xp: parseInt(localStorage.getItem('sq_xp') || '0', 10),
+            streak: parseInt(localStorage.getItem('sq_streak') || '0', 10),
+            rawText: '',
+            gameData: null,
+
+            init() {
+                this.updateHUD();
+                this.setupFileDrop();
+
+                const textInput = document.getElementById('study-text-input');
+                textInput.addEventListener('input', () => this.updateWordCount());
+            },
+
+            updateHUD() {
+                const level = Math.floor(this.xp / 250) + 1;
+                const xpInLevel = this.xp % 250;
+                const progressPct = Math.min(100, Math.round((xpInLevel / 250) * 100));
+
+                document.getElementById('hud-level').textContent = level;
+                document.getElementById('hud-level-text').textContent = level;
+                document.getElementById('hud-xp').textContent = this.xp;
+                document.getElementById('hud-xp-mobile').textContent = this.xp;
+                document.getElementById('hud-xp-bar').style.width = `${progressPct}%`;
+                document.getElementById('hud-streak').textContent = this.streak;
+
+                localStorage.setItem('sq_xp', this.xp);
+                localStorage.setItem('sq_streak', this.streak);
+            },
+
+            addXP(amount) {
+                this.xp += amount;
+                this.updateHUD();
+            },
+
+            setStreak(isCorrect) {
+                if (isCorrect) {
+                    this.streak += 1;
+                } else {
+                    this.streak = 0;
+                }
+                this.updateHUD();
+            },
+
+            showView(viewId) {
+                const sections = [
+                    'view-upload', 'view-loading', 'view-hub',
+                    'game-quiz', 'game-match', 'game-tf', 'game-boss', 'view-results'
+                ];
+                sections.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                const target = document.getElementById(viewId);
+                if (target) {
+                    target.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            },
+
+            goHome() {
+                soundFX.click();
+                tfGame.stopTimer();
+                matchGame.stopTimer();
+                if (this.gameData) {
+                    this.showView('view-hub');
+                } else {
+                    this.showView('view-upload');
+                }
+            },
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    info: 'bg-slate-900/95 border-indigo-500/50 text-indigo-200',
+                    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                };
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-pop ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            },
+
+            setupFileDrop() {
+                const dropZone = document.getElementById('drop-zone');
+                const fileInput = document.getElementById('file-input');
+
+                dropZone.addEventListener('click', () => fileInput.click());
+
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+                });
+
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                });
+
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                    if (e.dataTransfer.files.length) {
+                        this.handleFile(e.dataTransfer.files[0]);
+                    }
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length) {
+                        this.handleFile(e.target.files[0]);
+                    }
+                });
+            },
+
+            handleFile(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const content = e.target.result;
+                    document.getElementById('study-text-input').value = content;
+                    document.getElementById('file-name-display').textContent = file.name;
+                    const badge = document.getElementById('file-badge');
+                    badge.classList.remove('hidden');
+                    badge.classList.add('flex');
+                    this.updateWordCount();
+                    soundFX.correct();
+                    this.showToast(`تم تحميل الملف "${file.name}" بنجاح!`, 'success');
+                };
+                reader.onerror = () => {
+                    this.showToast('حدث خطأ أثناء قراءة الملف، جرب نسخ النص ولصقه.', 'error');
+                };
+                reader.readAsText(file);
+            },
+
+            updateWordCount() {
+                const val = document.getElementById('study-text-input').value.trim();
+                const count = val ? val.split(/\s+/).length : 0;
+                document.getElementById('word-count').textContent = count;
+            },
+
+            clearContent() {
+                document.getElementById('study-text-input').value = '';
+                document.getElementById('file-input').value = '';
+                const badge = document.getElementById('file-badge');
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+                this.updateWordCount();
+            },
+
+            loadSampleContent() {
+                soundFX.click();
+                const sample = `مقدمة في الذكاء الاصطناعي واستكشاف الفضاء:
+الذكاء الاصطناعي (AI) هو فرع من علوم الحاسوب يهدف إلى بناء أنظمة قادرة على محاكاة الذكاء البشري مثل التعلم، الاستنتاج، وحل المشكلات.
+يُعد التعلم الآلي (Machine Learning) أحد أهم فروع الذكاء الاصطناعي، حيث تتعلم الخوارزميات من البيانات دون برمجة صريحة لكل قاعدة.
+أما الشبكات العصبية الاصطناعية فهي مستوحاة من طريقة عمل الخلايا العصبية في الدماغ البشري، وتُستخدم بقوة في التعلم العميق (Deep Learning) للتعرف على الصور والصوت.
+
+في مجال الفضاء، تعتمد وكالة ناسا ووكالات الفضاء الحديثة على الذكاء الاصطناعي لتوجيه المركبات الجوالة (Rovers) على سطح المريخ مثل مركبة بيرسيفيرانس (Perseverance) لتجنب الصخور واختيار العينات الصخرية تلقائياً.
+كما يُستخدم تلسكوب جيمس ويب الفضائي (JWST) لرصد المجرات البعيدة بالأشعة تحت الحمراء، ويساعد الذكاء الاصطناعي علماء الفلك في تحليل ملايين الصور لاكتشاف الكواكب الخارجية (Exoplanets) الصالحة للحياة.`;
+
+                document.getElementById('study-text-input').value = sample;
+                document.getElementById('file-name-display').textContent = "ملخص_الذكاء_الاصطناعي_والفضاء.txt";
+                const badge = document.getElementById('file-badge');
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                this.updateWordCount();
+                this.showToast('تم تحميل الملف التجريبي! اضغط على زر التحليل لبدء اللعب 🎮', 'success');
+            },
+
+            async processStudyMaterial() {
+                const text = document.getElementById('study-text-input').value.trim();
+                if (text.length < 25) {
+                    soundFX.wrong();
+                    this.showToast('يرجى إدخال نص دراسي أطول قليلاً (25 حرفاً على الأقل) ليتمكن الذكاء الاصطناعي من صناعة الألعاب!', 'error');
+                    return;
+                }
+
+                soundFX.click();
+                this.rawText = text;
+                this.showView('view-loading');
+
+                // Animate loading progress
+                const bar = document.getElementById('loading-progress-bar');
+                const statusText = document.getElementById('loading-status-text');
+                const statuses = [
+                    "جاري قراءة النص واستخراج المصطلحات...",
+                    "تصميم أسئلة التحدي ووسائل المساعدة...",
+                    "بناء بطاقات التوصيل وجولات السرعة...",
+                    "تجهيز حارس المعرفة للمواجهة الذكية..."
+                ];
+                let step = 0;
+                bar.style.width = '25%';
+                const interval = setInterval(() => {
+                    step = (step + 1) % statuses.length;
+                    statusText.textContent = statuses[step];
+                    const currentW = parseInt(bar.style.width);
+                    if (currentW < 88) bar.style.width = (currentW + 18) + '%';
+                }, 900);
+
+                try {
+                    const data = await aiEngine.generateGameBundle(text);
+                    clearInterval(interval);
+                    bar.style.width = '100%';
+                    this.gameData = data;
+
+                    setTimeout(() => {
+                        this.populateHub();
+                        this.showView('view-hub');
+                        soundFX.win();
+                    }, 400);
+                } catch (err) {
+                    clearInterval(interval);
+                    this.showView('view-upload');
+                    this.showToast('حدث خطأ غير متوقع، حاول مرة أخرى.', 'error');
+                }
+            },
+
+            populateHub() {
+                const d = this.gameData;
+                document.getElementById('hub-topic-title').textContent = d.topicTitle || 'مادة دراسية';
+                document.getElementById('hub-summary-headline').textContent = `ملف "${d.topicTitle}" جاهز! أي لعبة تختار؟`;
+
+                const conceptsContainer = document.getElementById('hub-concepts-list');
+                conceptsContainer.innerHTML = '';
+                (d.keyConcepts || []).forEach(c => {
+                    const pill = document.createElement('span');
+                    pill.className = 'px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-indigo-300 text-xs font-bold';
+                    pill.innerHTML = `# ${c}`;
+                    conceptsContainer.appendChild(pill);
+                });
+
+                document.getElementById('count-quiz').textContent = (d.quizQuestions || []).length;
+                document.getElementById('count-match').textContent = (d.matchPairs || []).length;
+                document.getElementById('count-tf').textContent = (d.trueFalseStatements || []).length;
+            }
+        };
+
+        /**
+         * 4. Game Manager (Coordinates launching & finishing any of the 4 games)
+         */
+        const gameManager = {
+            currentMode: null,
+
+            start(mode) {
+                soundFX.click();
+                this.currentMode = mode;
+                if (mode === 'quiz') quizGame.init();
+                else if (mode === 'match') matchGame.init();
+                else if (mode === 'tf') tfGame.init();
+                else if (mode === 'boss') bossGame.init();
+            },
+
+            replayCurrent() {
+                if (this.currentMode) this.start(this.currentMode);
+            },
+
+            exitToHub() {
+                soundFX.click();
+                tfGame.stopTimer();
+                matchGame.stopTimer();
+                app.showView('view-hub');
+            },
+
+            finishGame({ score, xpEarned, accuracy, weakPoints = [], victory = true }) {
+                app.addXP(xpEarned);
+                app.showView('view-results');
+
+                document.getElementById('res-score').textContent = score;
+                document.getElementById('res-xp').textContent = `+${xpEarned} XP`;
+                document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+
+                const titleEl = document.getElementById('result-title');
+                const subEl = document.getElementById('result-subtitle');
+                const iconEl = document.getElementById('result-trophy-icon');
+
+                if (victory && accuracy >= 50) {
+                    soundFX.win();
+                    titleEl.textContent = accuracy >= 85 ? 'أداء عبقري وأسطوري! 🏆' : 'عمل رائع جداً! 🎉';
+                    subEl.textContent = 'لقد أتقنت مفاهيم ملفك الدراسي بكل متعة وحماس.';
+                    iconEl.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                    }
+                } else {
+                    titleEl.textContent = 'محاولة جيدة! استمر في التدريب 💪';
+                    subEl.textContent = 'كل جولة تقربك أكثر من إتقان المادة بنسبة 100%.';
+                    iconEl.innerHTML = '<i class="fa-solid fa-medal"></i>';
+                }
+
+                const reviewBox = document.getElementById('res-review-box');
+                const weakList = document.getElementById('res-weak-list');
+                if (weakPoints.length > 0) {
+                    reviewBox.classList.remove('hidden');
+                    weakList.innerHTML = weakPoints.map(item => `<li>${item}</li>`).join('');
+                } else {
+                    reviewBox.classList.add('hidden');
+                }
+            }
+        };
+
+        /**
+         * 5. GAME 1: QUIZ ARENA (تحدي المعرفة)
+         */
+        const quizGame = {
+            questions: [],
+            index: 0,
+            score: 0,
+            correctCount: 0,
+            weakPoints: [],
+            answered: false,
+
+            init() {
+                this.questions = app.gameData.quizQuestions || [];
+                this.index = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.weakPoints = [];
+
+                document.getElementById('lifeline-5050').disabled = false;
+                document.getElementById('lifeline-hint').disabled = false;
+                document.getElementById('quiz-q-total').textContent = this.questions.length;
+                document.getElementById('quiz-score').textContent = '0';
+
+                app.showView('game-quiz');
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.answered = false;
+                const q = this.questions[this.index];
+                document.getElementById('quiz-q-num').textContent = this.index + 1;
+                document.getElementById('quiz-question-text').textContent = q.question;
+                document.getElementById('quiz-hint-box').classList.add('hidden');
+                document.getElementById('quiz-feedback-area').classList.add('hidden');
+
+                const grid = document.getElementById('quiz-options-grid');
+                grid.innerHTML = '';
+                const letters = ['أ', 'ب', 'ج', 'د'];
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.id = `quiz-opt-${idx}`;
+                    btn.className = 'w-full text-right p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/70 border-2 border-slate-700/80 hover:border-indigo-500 text-slate-200 font-bold text-sm sm:text-base transition flex items-center gap-3 btn-arcade';
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-xl bg-slate-800 text-indigo-300 font-black flex items-center justify-center shrink-0">${letters[idx] || idx + 1}</span>
+                        <span class="flex-1">${opt}</span>
+                    `;
+                    btn.onclick = () => this.selectOption(idx);
+                    grid.appendChild(btn);
+                });
+            },
+
+            use5050() {
+                if (this.answered) return;
+                soundFX.click();
+                const btn = document.getElementById('lifeline-5050');
+                btn.disabled = true;
+
+                const q = this.questions[this.index];
+                const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correctIndex);
+                // Shuffle and hide 2 wrong options
+                wrongIndices.sort(() => Math.random() - 0.5);
+                wrongIndices.slice(0, 2).forEach(idx => {
+                    const optBtn = document.getElementById(`quiz-opt-${idx}`);
+                    if (optBtn) {
+                        optBtn.disabled = true;
+                        optBtn.classList.add('opacity-25', 'line-through');
+                    }
+                });
+                app.showToast('تم حذف إجابتين خاطئتين! ✂️', 'info');
+            },
+
+            useHint() {
+                if (this.answered) return;
+                soundFX.click();
+                const btn = document.getElementById('lifeline-hint');
+                btn.disabled = true;
+
+                const q = this.questions[this.index];
+                document.getElementById('quiz-hint-text').textContent = q.hint;
+                document.getElementById('quiz-hint-box').classList.remove('hidden');
+            },
+
+            selectOption(selectedIdx) {
+                if (this.answered) return;
+                this.answered = true;
+
+                const q = this.questions[this.index];
+                const isCorrect = selectedIdx === q.correctIndex;
+
+                // Style all buttons
+                q.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`quiz-opt-${idx}`);
+                    btn.disabled = true;
+                    if (idx === q.correctIndex) {
+                        btn.className = 'w-full text-right p-4 rounded-2xl bg-emerald-600/30 border-2 border-emerald-500 text-white font-bold text-sm sm:text-base flex items-center gap-3';
+                    } else if (idx === selectedIdx && !isCorrect) {
+                        btn.className = 'w-full text-right p-4 rounded-2xl bg-rose-600/30 border-2 border-rose-500 text-white font-bold text-sm sm:text-base flex items-center gap-3 animate-shake';
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                });
+
+                const fbArea = document.getElementById('quiz-feedback-area');
+                const fbIcon = document.getElementById('quiz-feedback-icon');
+                const fbTitle = document.getElementById('quiz-feedback-title');
+                const fbExp = document.getElementById('quiz-feedback-exp');
+
+                fbArea.classList.remove('hidden');
+                fbExp.textContent = q.explanation;
+
+                if (isCorrect) {
+                    soundFX.correct();
+                    app.setStreak(true);
+                    const bonus = app.streak * 10;
+                    this.score += (100 + bonus);
+                    this.correctCount += 1;
+                    document.getElementById('quiz-score').textContent = this.score;
+
+                    fbIcon.className = 'w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0 text-white';
+                    fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    fbTitle.className = 'font-extrabold text-sm text-emerald-400';
+                    fbTitle.textContent = `إجابة صحيحة! (+${100 + bonus} نقطة)`;
+                } else {
+                    soundFX.wrong();
+                    app.setStreak(false);
+                    this.weakPoints.push(`${q.question} ← الإجابة: ${q.options[q.correctIndex]}`);
+
+                    fbIcon.className = 'w-8 h-8 rounded-xl bg-rose-500 flex items-center justify-center shrink-0 text-white';
+                    fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    fbTitle.className = 'font-extrabold text-sm text-rose-400';
+                    fbTitle.textContent = 'إجابة غير صحيحة!';
+                }
+            },
+
+            nextQuestion() {
+                soundFX.click();
+                this.index += 1;
+                if (this.index < this.questions.length) {
+                    this.renderQuestion();
+                } else {
+                    const accuracy = Math.round((this.correctCount / this.questions.length) * 100);
+                    const xp = Math.max(30, Math.round(this.score / 4));
+                    gameManager.finishGame({
+                        score: this.score,
+                        xpEarned: xp,
+                        accuracy,
+                        weakPoints: this.weakPoints,
+                        victory: accuracy >= 50
+                    });
+                }
+            }
+        };
+
+        /**
+         * 6. GAME 2: MEMORY & CONCEPT MATCH (توصيل المفاهيم)
+         */
+        const matchGame = {
+            pairs: [],
+            selectedTermIdx: null,
+            selectedDefIdx: null,
+            matchedCount: 0,
+            mistakes: 0,
+            seconds: 0,
+            timerInterval: null,
+
+            init() {
+                this.pairs = (app.gameData.matchPairs || []).map((p, idx) => ({ ...p, id: idx }));
+                this.selectedTermIdx = null;
+                this.selectedDefIdx = null;
+                this.matchedCount = 0;
+                this.mistakes = 0;
+                this.seconds = 0;
+
+                document.getElementById('match-total').textContent = this.pairs.length;
+                document.getElementById('match-progress').textContent = '0';
+
+                app.showView('game-match');
+                this.renderBoard();
+                this.startTimer();
+            },
+
+            startTimer() {
+                this.stopTimer();
+                this.timerInterval = setInterval(() => {
+                    this.seconds += 1;
+                    const mins = String(Math.floor(this.seconds / 60)).padStart(2, '0');
+                    const secs = String(this.seconds % 60).padStart(2, '0');
+                    document.getElementById('match-timer').textContent = `${mins}:${secs}`;
+                }, 1000);
+            },
+
+            stopTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+            },
+
+            renderBoard() {
+                const termsCol = document.getElementById('match-terms-col');
+                const defsCol = document.getElementById('match-defs-col');
+                termsCol.innerHTML = '';
+                defsCol.innerHTML = '';
+
+                const shuffledTerms = [...this.pairs].sort(() => Math.random() - 0.5);
+                const shuffledDefs = [...this.pairs].sort(() => Math.random() - 0.5);
+
+                shuffledTerms.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.id = `term-card-${item.id}`;
+                    btn.className = 'w-full p-4 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/50 border-2 border-slate-700 text-emerald-200 font-extrabold text-sm text-center transition btn-arcade';
+                    btn.textContent = item.term;
+                    btn.onclick = () => this.selectTerm(item.id);
+                    termsCol.appendChild(btn);
+                });
+
+                shuffledDefs.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.id = `def-card-${item.id}`;
+                    btn.className = 'w-full p-4 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/50 border-2 border-slate-700 text-slate-200 font-medium text-xs sm:text-sm text-center transition btn-arcade leading-relaxed';
+                    btn.textContent = item.definition;
+                    btn.onclick = () => this.selectDef(item.id);
+                    defsCol.appendChild(btn);
+                });
+            },
+
+            selectTerm(id) {
+                soundFX.click();
+                if (this.selectedTermIdx !== null) {
+                    const prev = document.getElementById(`term-card-${this.selectedTermIdx}`);
+                    if (prev && !prev.disabled) prev.classList.remove('border-emerald-400', 'bg-emerald-500/20');
+                }
+                this.selectedTermIdx = id;
+                const curr = document.getElementById(`term-card-${id}`);
+                curr.classList.add('border-emerald-400', 'bg-emerald-500/20');
+                this.checkMatch();
+            },
+
+            selectDef(id) {
+                soundFX.click();
+                if (this.selectedDefIdx !== null) {
+                    const prev = document.getElementById(`def-card-${this.selectedDefIdx}`);
+                    if (prev && !prev.disabled) prev.classList.remove('border-indigo-400', 'bg-indigo-500/20');
+                }
+                this.selectedDefIdx = id;
+                const curr = document.getElementById(`def-card-${id}`);
+                curr.classList.add('border-indigo-400', 'bg-indigo-500/20');
+                this.checkMatch();
+            },
+
+            checkMatch() {
+                if (this.selectedTermIdx === null || this.selectedDefIdx === null) return;
+
+                const tId = this.selectedTermIdx;
+                const dId = this.selectedDefIdx;
+                const tBtn = document.getElementById(`term-card-${tId}`);
+                const dBtn = document.getElementById(`def-card-${dId}`);
+
+                this.selectedTermIdx = null;
+                this.selectedDefIdx = null;
+
+                if (tId === dId) {
+                    soundFX.correct();
+                    app.setStreak(true);
+                    this.matchedCount += 1;
+                    document.getElementById('match-progress').textContent = this.matchedCount;
+
+                    [tBtn, dBtn].forEach(b => {
+                        b.disabled = true;
+                        b.className = 'w-full p-4 rounded-2xl bg-emerald-600/25 border-2 border-emerald-500 text-emerald-300 font-bold text-xs sm:text-sm text-center opacity-70 cursor-default';
+                    });
+
+                    if (this.matchedCount === this.pairs.length) {
+                        this.stopTimer();
+                        const totalAttempts = this.pairs.length + this.mistakes;
+                        const accuracy = Math.round((this.pairs.length / totalAttempts) * 100);
+                        const timeBonus = Math.max(0, 60 - this.seconds) * 5;
+                        const score = (this.pairs.length * 100) + timeBonus;
+
+                        setTimeout(() => {
+                            gameManager.finishGame({
+                                score,
+                                xpEarned: 180,
+                                accuracy,
+                                victory: true
+                            });
+                        }, 600);
+                    }
+                } else {
+                    soundFX.wrong();
+                    app.setStreak(false);
+                    this.mistakes += 1;
+                    [tBtn, dBtn].forEach(b => {
+                        b.classList.add('border-rose-500', 'animate-shake');
+                        setTimeout(() => {
+                            b.classList.remove('border-rose-500', 'animate-shake', 'border-emerald-400', 'bg-emerald-500/20', 'border-indigo-400', 'bg-indigo-500/20');
+                        }, 450);
+                    });
+                }
+            }
+        };
+
+        /**
+         * 7. GAME 3: RAPID TRUE / FALSE RUSH (صح أم خطأ الصاروخي)
+         */
+        const tfGame = {
+            statements: [],
+            index: 0,
+            score: 0,
+            correctCount: 0,
+            weakPoints: [],
+            timeLeft: 100,
+            timerInterval: null,
+            locked: false,
+
+            init() {
+                this.statements = app.gameData.trueFalseStatements || [];
+                this.index = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.weakPoints = [];
+
+                document.getElementById('tf-total').textContent = this.statements.length;
+                document.getElementById('tf-score').textContent = '0';
+
+                app.showView('game-tf');
+                this.renderRound();
+            },
+
+            renderRound() {
+                this.locked = false;
+                const item = this.statements[this.index];
+                document.getElementById('tf-num').textContent = this.index + 1;
+                document.getElementById('tf-statement-text').textContent = item.statement;
+
+                const card = document.getElementById('tf-card');
+                card.className = 'bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 min-h-[170px] flex flex-col items-center justify-center mb-6 shadow-inner transition-all';
+
+                this.timeLeft = 100;
+                document.getElementById('tf-timer-bar').style.width = '100%';
+                this.startTimer();
+            },
+
+            startTimer() {
+                this.stopTimer();
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft -= 1.25; // ~8 seconds per card
+                    document.getElementById('tf-timer-bar').style.width = `${Math.max(0, this.timeLeft)}%`;
+                    if (this.timeLeft <= 0) {
+                        this.stopTimer();
+                        this.answer(null); // Timeout
+                    }
+                }, 100);
+            },
+
+            stopTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+            },
+
+            answer(userChoice) {
+                if (this.locked) return;
+                this.locked = true;
+                this.stopTimer();
+
+                const item = this.statements[this.index];
+                const isCorrect = userChoice === item.isTrue;
+                const card = document.getElementById('tf-card');
+
+                if (isCorrect) {
+                    soundFX.correct();
+                    app.setStreak(true);
+                    const speedBonus = Math.round(this.timeLeft);
+                    this.score += (80 + speedBonus);
+                    this.correctCount += 1;
+                    document.getElementById('tf-score').textContent = this.score;
+                    card.classList.add('border-emerald-500', 'bg-emerald-950/30');
+                    app.showToast(`صحيح! +${80 + speedBonus} نقطة ⚡`, 'success');
+                } else {
+                    soundFX.wrong();
+                    app.setStreak(false);
+                    this.weakPoints.push(`${item.statement} (${item.correction})`);
+                    card.classList.add('border-rose-500', 'bg-rose-950/30', 'animate-shake');
+                    app.showToast(userChoice === null ? 'انتهى الوقت! ⏰' : `خطأ! ${item.correction}`, 'error');
+                }
+
+                setTimeout(() => {
+                    this.index += 1;
+                    if (this.index < this.statements.length) {
+                        this.renderRound();
+                    } else {
+                        const accuracy = Math.round((this.correctCount / this.statements.length) * 100);
+                        gameManager.finishGame({
+                            score: this.score,
+                            xpEarned: 120,
+                            accuracy,
+                            weakPoints: this.weakPoints,
+                            victory: accuracy >= 50
+                        });
+                    }
+                }, 950);
+            }
+        };
+
+        /**
+         * 8. GAME 4: AI GAME MASTER BOSS BATTLE (مواجهة حارس المعرفة)
+         */
+        const bossGame = {
+            questions: [],
+            index: 0,
+            playerHP: 100,
+            bossHP: 100,
+            correctCount: 0,
+            weakPoints: [],
+            busy: false,
+
+            init() {
+                this.questions = app.gameData.bossQuestions || [];
+                this.index = 0;
+                this.playerHP = 100;
+                this.bossHP = 100;
+                this.correctCount = 0;
+                this.weakPoints = [];
+                this.busy = false;
+
+                this.updateHP();
+                const log = document.getElementById('boss-chat-log');
+                log.innerHTML = '';
+
+                app.showView('game-boss');
+
+                this.appendMessage('boss', `مرحباً بك في ساحة المعرفة! أنا حارس ملف "${app.gameData.topicTitle}". هل أنت مستعد للدفاع عن معلوماتك؟ إليك التحدي الأول:`);
+                setTimeout(() => {
+                    this.askCurrentQuestion();
+                }, 500);
+            },
+
+            updateHP() {
+                document.getElementById('player-hp-bar').style.width = `${Math.max(0, this.playerHP)}%`;
+                document.getElementById('player-hp-text').textContent = `${Math.max(0, this.playerHP)}%`;
+                document.getElementById('boss-hp-bar').style.width = `${Math.max(0, this.bossHP)}%`;
+                document.getElementById('boss-hp-text').textContent = `${Math.max(0, this.bossHP)}%`;
+            },
+
+            appendMessage(sender, text) {
+                const log = document.getElementById('boss-chat-log');
+                const wrapper = document.createElement('div');
+                wrapper.className = sender === 'boss'
+                    ? 'flex items-start gap-2.5 animate-pop'
+                    : 'flex items-start justify-end gap-2.5 animate-pop';
+
+                if (sender === 'boss') {
+                    wrapper.innerHTML = `
+                        <div class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0 text-xs mt-1">
+                            <i class="fa-solid fa-dragon"></i>
+                        </div>
+                        <div class="max-w-[82%] bg-slate-900 border border-pink-500/30 rounded-2xl rounded-tr-none p-3.5 text-xs sm:text-sm text-slate-100 leading-relaxed">
+                            ${text}
+                        </div>
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        <div class="max-w-[82%] bg-indigo-600 text-white rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm leading-relaxed font-medium">
+                            ${text}
+                        </div>
+                    `;
+                }
+
+                log.appendChild(wrapper);
+                log.scrollTop = log.scrollHeight;
+            },
+
+            askCurrentQuestion() {
+                if (this.index < this.questions.length) {
+                    const q = this.questions[this.index];
+                    this.appendMessage('boss', `<strong>السؤال ${this.index + 1}:</strong> ${q.question}`);
+                }
+            },
+
+            async submitAnswer(e) {
+                e.preventDefault();
+                if (this.busy) return;
+
+                const input = document.getElementById('boss-user-input');
+                const answer = input.value.trim();
+                if (!answer) return;
+
+                input.value = '';
+                this.busy = true;
+                soundFX.click();
+                this.appendMessage('user', answer);
+
+                // Typing indicator
+                const log = document.getElementById('boss-chat-log');
+                const typingEl = document.createElement('div');
+                typingEl.id = 'boss-typing';
+                typingEl.className = 'text-xs text-pink-300 font-bold px-3 py-1 animate-pulse';
+                typingEl.textContent = 'حارس المعرفة يفحص إجابتك...';
+                log.appendChild(typingEl);
+                log.scrollTop = log.scrollHeight;
+
+                const currentQ = this.questions[this.index];
+                const evalResult = await aiEngine.evaluateBossAnswer(
+                    currentQ.question,
+                    currentQ.expectedAnswer,
+                    answer,
+                    app.rawText
+                );
+
+                typingEl.remove();
+
+                const dmgPerHit = Math.ceil(100 / this.questions.length);
+
+                if (evalResult.isCorrect) {
+                    soundFX.correct();
+                    app.setStreak(true);
+                    this.correctCount += 1;
+                    this.bossHP = Math.max(0, this.bossHP - dmgPerHit);
+                    this.appendMessage('boss', `💥 ${evalResult.reply}`);
+                } else {
+                    soundFX.wrong();
+                    app.setStreak(false);
+                    this.playerHP = Math.max(0, this.playerHP - 30);
+                    this.weakPoints.push(`${currentQ.question} ← الإجابة النموذجية: ${currentQ.expectedAnswer}`);
+                    this.appendMessage('boss', `🛡️ ${evalResult.reply}`);
+                }
+
+                this.updateHP();
+                this.index += 1;
+                this.busy = false;
+
+                // Check End Conditions
+                if (this.playerHP <= 0 || this.bossHP <= 0 || this.index >= this.questions.length) {
+                    const victory = this.playerHP > 0 && this.correctCount >= Math.ceil(this.questions.length / 2);
+                    const accuracy = Math.round((this.correctCount / this.questions.length) * 100);
+                    setTimeout(() => {
+                        gameManager.finishGame({
+                            score: this.correctCount * 150,
+                            xpEarned: victory ? 250 : 90,
+                            accuracy,
+                            weakPoints: this.weakPoints,
+                            victory
+                        });
+                    }, 1600);
+                } else {
+                    setTimeout(() => this.askCurrentQuestion(), 700);
+                }
+            }
+        };
+
+        // Initialize platform on page load
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
